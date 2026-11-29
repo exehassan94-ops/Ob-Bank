@@ -1,5 +1,6 @@
 import "dotenv/config";
 import nodemailer from "nodemailer";
+import { readFile } from "node:fs/promises";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -38,7 +39,7 @@ const sendEmail = async (to, subject, text, html) => {
     console.error("Error sending email:", error);
   }
 };
-
+/*
 async function sendRegistrationEmail(userEmail, name) {
   const subject = "Welcome to Ob Bank!";
 
@@ -63,8 +64,44 @@ Team Ob Bank`;
 `;
 
   await sendEmail(userEmail, subject, text, html);
-}
+}*/
 
-export default {
-    sendRegistrationEmail
+const registrationTemplate = await readFile(
+  new URL("../templates/emails/registration.html", import.meta.url),
+  "utf-8",
+);
+
+async function sendRegistrationEmail(userEmail, name) {
+  const subject = "Welcome to Ob Bank!";
+
+  const html = registrationTemplate
+    .replaceAll("{{name}}", escapeHtml(name))
+    .replaceAll("{{year}}", String(new Date().getFullYear()));
+
+  const text = `Hello ${name},
+
+Your Ob Bank account has been successfully created.
+
+Thank you for choosing Ob Bank.
+
+Regards,
+Team Ob Bank`;
+
+  await sendEmail(userEmail, subject, text, html);
 }
+function escapeHtml(value) {
+  return String(value).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char],
+  );
+}
+export default {
+  sendRegistrationEmail,
+};
