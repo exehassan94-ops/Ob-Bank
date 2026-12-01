@@ -25,6 +25,12 @@ const userSchema = new mongoose.Schema(
       minlength: [8, "Password should have atleast 8 characters"],
       select: false,
     },
+    systemUser: {
+      type: Boolean,
+      default: false,
+      immutable: true,
+      select: false
+    },
   },
   {
     timestamps: true,

@@ -1,11 +1,27 @@
 import { Router } from "express";
 import authMiddleware from "../middleware/auth.middleware.js";
+import transactionController from "../controllers/transaction.controller.js";
+import emailServices from "../services/email.js";
 
 const transactionRoutes = Router();
 
-/**
- * - POST /api/transactions/
- * - Create a new transaction 
- */
+transactionRoutes.post(
+  "/",
+  authMiddleware.authMiddleware,
+  transactionController.createTransaction,
+);
 
-transactionRoutes.post("/", authMiddleware.authMiddleware);
+/**
+ * POST /api/transaction/initial-funding/
+ * Create initial funds transaction from system user
+ * ↓
+
+*/
+
+transactionRoutes.post(
+  "/system/initial-funding",
+  authMiddleware.authSystemMiddleware,
+  transactionController.createInitialFunds,
+);
+
+export default transactionRoutes;

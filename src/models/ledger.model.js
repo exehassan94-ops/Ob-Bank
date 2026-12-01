@@ -1,48 +1,63 @@
 import mongoose from "mongoose";
 
-const legderSchema = new mongoose.Schema({
-  account: {
-    type: mongoose.Schema.types.objectId,
-    ref: "account",
-    required: [true, "ledger must be associated with an account"],
-    index: true,
-    immutable: true,
-  },
-  amount: {
-    type: Number,
-    required: [true, "amount is required to create a ledger entry"],
-    immutable: true,
-  },
-  transaction: {
-    type: mongoose.Schema.types.objectId,
-    ref: "transaction",
-    required: [true, "ledger must be associated with an account"],
-    index: true,
-    immutable: true,
-  },
-  type: {
-    type: "String",
-    required: [true, "Ledger type is required"],
-    immutable: true,
-    enum: {
-      values: ["DEBIT", "CREDIT"],
-      message: "Type can either be Credit or Debit",
+const ledgerSchema = new mongoose.Schema(
+  {
+    account: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "account",
+      required: [true, "Ledger must be associated with an account"],
+      index: true,
+      immutable: true,
+    },
+
+    amount: {
+      type: Number,
+      required: [true, "Amount is required to create a ledger entry"],
+      min: [0.01, "Ledger amount must be greater than zero"],
+      immutable: true,
+    },
+
+    transaction: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "transaction",
+      required: [true, "Ledger must be associated with a transaction"],
+      index: true,
+      immutable: true,
+    },
+
+    type: {
+      type: String,
+      required: [true, "Ledger type is required"],
+      enum: {
+        values: ["DEBIT", "CREDIT"],
+        message: "Type must be CREDIT or DEBIT",
+      },
+      immutable: true,
     },
   },
-});
+  {
+    timestamps: true,
+  },
+);
 
+// Prevent ledger entries from being modified or deleted.
 function preventLedgerModification() {
-  throw new Error("Ledger is immutable and cant be updated");
+  throw new Error("Ledger entries cannot be modified or deleted");
 }
 
-legderSchema.pre("findOneAndUpdate", preventLedgerModification);
-legderSchema.pre("findOneAndReplace", preventLedgerModification);
-ledgerSchema.pre("findOneAndDelete", preventLedgerModification);
-legderSchema.pre("updateOne", preventLedgerModification);
-legderSchema.pre("deleteOne", preventLedgerModification);
-ledgerSchema.pre("remove", preventLedgerModification);
-ledgerSchema.pre("deleteMany", preventLedgerModification);
-ledgerSchema.pre("updateMany", preventledgermodification);
+const blockedOperations = [
+  "updateOne",
+  "updateMany",
+  "findOneAndUpdate",
+  "findOneAndReplace",
+  "deleteOne",
+  "deleteMany",
+  "findOneAndDelete",
+];
+
+blockedOperations.forEach((operation) => {
+  ledgerSchema.pre(operation, preventLedgerModification);
+});
 
 const ledgerModel = mongoose.model("ledger", ledgerSchema);
 

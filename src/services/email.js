@@ -70,6 +70,14 @@ const registrationTemplate = await readFile(
   new URL("../templates/emails/registration.html", import.meta.url),
   "utf-8",
 );
+const transactionTemplate = await readFile(
+  new URL("../templates/emails/transaction.html", import.meta.url),
+  "utf-8",
+);
+const transactionFailedTemplate = await readFile(
+  new URL("../templates/emails/transaction-failed.html", import.meta.url),
+  "utf-8",
+);
 
 async function sendRegistrationEmail(userEmail, name) {
   const subject = "Welcome to Ob Bank!";
@@ -83,6 +91,67 @@ async function sendRegistrationEmail(userEmail, name) {
 Your Ob Bank account has been successfully created.
 
 Thank you for choosing Ob Bank.
+
+Regards,
+Team Ob Bank`;
+
+  await sendEmail(userEmail, subject, text, html);
+}
+async function sendTransactionEmail(userEmail, name, amount, toAccount) {
+  const subject = "Transaction Successful!";
+
+  const date = new Date().toLocaleString("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+  const html = transactionTemplate
+    .replaceAll("{{name}}", escapeHtml(name))
+    .replaceAll("{{amount}}", escapeHtml(amount))
+    .replaceAll("{{toAccount}}", escapeHtml(toAccount))
+    .replaceAll("{{date}}", escapeHtml(date))
+    .replaceAll("{{year}}", String(new Date().getFullYear()));
+
+  const text = `Hello ${name},
+
+Your transaction of ₹${amount} to account ${toAccount} was successful.
+
+If you did not make this transaction, please contact Ob Bank support immediately.
+
+Regards,
+Team Ob Bank`;
+
+  await sendEmail(userEmail, subject, text, html);
+}
+async function sendTransactionFailedEmail(
+  userEmail,
+  name,
+  amount,
+  toAccount,
+  reason,
+) {
+  const subject = "Transaction Failed";
+
+  const date = new Date().toLocaleString("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+  const html = transactionFailedTemplate
+    .replaceAll("{{name}}", escapeHtml(name))
+    .replaceAll("{{amount}}", escapeHtml(amount))
+    .replaceAll("{{toAccount}}", escapeHtml(toAccount))
+    .replaceAll("{{reason}}", escapeHtml(reason))
+    .replaceAll("{{date}}", escapeHtml(date))
+    .replaceAll("{{year}}", String(new Date().getFullYear()));
+
+  const text = `Hello ${name},
+
+Your transaction of $${amount} to account ${toAccount} could not be completed.
+
+Reason: ${reason}
+
+No money has been deducted from your account. If you did not attempt this transaction, please contact Ob Bank support immediately.
 
 Regards,
 Team Ob Bank`;
@@ -104,4 +173,6 @@ function escapeHtml(value) {
 }
 export default {
   sendRegistrationEmail,
+  sendTransactionEmail,
+  sendTransactionFailedEmail,
 };

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <title>Transaction Failed</title>
+  </head>
+
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #f2f4f7;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #263247;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      cellspacing="0"
+      cellpadding="0"
+      border="0"
+      style="background-color: #f2f4f7; padding: 35px 12px"
+    >
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="100%"
+            cellspacing="0"
+            cellpadding="0"
+            border="0"
+            style="
+              max-width: 600px;
+              background-color: #ffffff;
+              border-radius: 12px;
+              overflow: hidden;
+            "
+          >
+            <!-- Header -->
+            <tr>
+              <td
+                align="center"
+                style="background-color: #101d35; padding: 42px 25px 36px"
+              >
+                <div
+                  style="
+                    font-size: 30px;
+                    font-weight: 800;
+                    letter-spacing: 3px;
+                    color: #ffffff;
+                  "
+                >
+                  OB<span style="color: #d6b46a"> BANK</span>
+                </div>
+                <p
+                  style="
+                    margin: 12px 0 0;
+                    color: #cbd3df;
+                    font-size: 10px;
+                    letter-spacing: 2.5px;
+                    line-height: 1.6;
+                  "
+                >
+                  DIGITAL BANKING, SIMPLIFIED.
+                </p>
+                <div
+                  style="
+                    width: 42px;
+                    height: 3px;
+                    background-color: #d6b46a;
+                    margin: 24px auto 0;
+                  "
+                ></div>
+              </td>
+            </tr>
+
+            <!-- Main Content -->
+            <tr>
+              <td style="padding: 42px 38px 38px">
+                <p
+                  style="
+                    margin: 0 0 18px;
+                    color: #a78643;
+                    font-size: 10px;
+                    font-weight: bold;
+                    letter-spacing: 2px;
+                  "
+                >
+                  TRANSACTION ALERT
+                </p>
+
+                <h1
+                  style="
+                    margin: 0 0 18px;
+                    color: #101d35;
+                    font-size: 32px;
+                    line-height: 1.3;
+                    font-weight: 700;
+                  "
+                >
+                  Hello,<br />
+                  <span style="color: #b18d4b">{{name}}.</span>
+                </h1>
+
+                <p
+                  style="
+                    margin: 0 0 28px;
+                    color: #667085;
+                    font-size: 15px;
+                    line-height: 1.9;
+                  "
+                >
+                  We were unable to complete your recent transaction. No money
+                  has been deducted from your account.
+                </p>
+
+                <!-- Status -->
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellspacing="0"
+                  cellpadding="0"
+                  border="0"
+                  style="
+                    background-color: #fdf5f4;
+                    border: 1px solid #f3dcd9;
+                    border-radius: 8px;
+                  "
+                >
+                  <tr>
+                    <td
+                      width="58"
+                      align="center"
+                      valign="middle"
+                      style="padding: 18px 0 18px 15px"
+                    >
+                      <div
+                        style="
+                          width: 34px;
+                          height: 34px;
+                          line-height: 34px;
+                          background-color: #f9e0dd;
+                          border-radius: 50%;
+                          color: #b42318;
+                          font-size: 19px;
+                          font-weight: bold;
+                          text-align: center;
+                        "
+                      >
+                        &#10005;
+                      </div>
+                    </td>
+                    <td valign="middle" style="padding: 18px 15px">
+                      <p
+                        style="
+                          margin: 0 0 5px;
+                          color: #7a271a;
+                          font-size: 14px;
+                          font-weight: bold;
+                        "
+                      >
+                        Transaction failed
+                      </p>
+                      <p
+                        style="
+                          margin: 0;
+                          color: #a15c54;
+                          font-size: 12px;
+                          line-height: 1.6;
+                        "
+                      >
+                        {{reason}}
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Transaction Details -->
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellspacing="0"
+                  cellpadding="0"
+                  border="0"
+                  style="
+                    margin-top: 24px;
+                    border: 1px solid #e9edf2;
+                    border-radius: 8px;
+                  "
+                >
+                  <tr>
+                    <td
+                      style="
+                        padding: 16px 18px;
+                        color: #667085;
+                        font-size: 13px;
+                        border-bottom: 1px solid #e9edf2;
+                      "
+                    >
+                      Amount
+                    </td>
+                    <td
+                      align="right"
+                      style="
+                        padding: 16px 18px;
+                        color: #101d35;
+                        font-size: 15px;
+                        font-weight: bold;
+                        border-bottom: 1px solid #e9edf2;
+                      "
+                    >
+                      ${{amount}}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      style="
+                        padding: 16px 18px;
+                        color: #667085;
+                        font-size: 13px;
+                        border-bottom: 1px solid #e9edf2;
+                      "
+                    >
+                      To account
+                    </td>
+                    <td
+                      align="right"
+                      style="
+                        padding: 16px 18px;
+                        color: #101d35;
+                        font-size: 15px;
+                        font-weight: bold;
+                        border-bottom: 1px solid #e9edf2;
+                      "
+                    >
+                      {{toAccount}}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      style="
+                        padding: 16px 18px;
+                        color: #667085;
+                        font-size: 13px;
+                      "
+                    >
+                      Date
+                    </td>
+                    <td
+                      align="right"
+                      style="
+                        padding: 16px 18px;
+                        color: #101d35;
+                        font-size: 13px;
+                      "
+                    >
+                      {{date}}
+                    </td>
+                  </tr>
+                </table>
+
+                <p
+                  style="
+                    margin: 28px 0;
+                    color: #667085;
+                    font-size: 14px;
+                    line-height: 1.9;
+                  "
+                >
+                  You can try again after resolving the issue above. If you did
+                  not attempt this transaction, please contact our support team
+                  immediately.
+                </p>
+
+                <div
+                  style="height: 1px; background-color: #e9edf2; margin: 30px 0"
+                ></div>
+
+                <!-- Security Reminder -->
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellspacing="0"
+                  cellpadding="0"
+                  border="0"
+                  style="
+                    background-color: #f8f9fb;
+                    border-left: 3px solid #d6b46a;
+                  "
+                >
+                  <tr>
+                    <td style="padding: 17px 18px">
+                      <p
+                        style="
+                          margin: 0 0 8px;
+                          color: #101d35;
+                          font-size: 13px;
+                          font-weight: bold;
+                        "
+                      >
+                        Security reminder
+                      </p>
+                      <p
+                        style="
+                          margin: 0;
+                          color: #667085;
+                          font-size: 12px;
+                          line-height: 1.8;
+                        "
+                      >
+                        Never share your password, verification codes, or other
+                        sensitive account information with anyone. Ob Bank will
+                        never ask you to disclose your password by email.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td
+                align="center"
+                style="background-color: #101d35; padding: 30px 22px"
+              >
+                <p
+                  style="
+                    margin: 0;
+                    color: #d6b46a;
+                    font-size: 17px;
+                    font-weight: bold;
+                    letter-spacing: 2px;
+                  "
+                >
+                  OB BANK
+                </p>
+                <p style="margin: 9px 0 22px; color: #cbd3df; font-size: 12px">
+                  Banking designed around you.
+                </p>
+                <div
+                  style="
+                    width: 42px;
+                    height: 2px;
+                    background-color: #d6b46a;
+                    margin: 0 auto 20px;
+                  "
+                ></div>
+                <p style="margin: 0 0 9px; color: #c1c9d6; font-size: 11px">
+                  &copy; {{year}} Ob Bank. All rights reserved.
+                </p>
+                <p
+                  style="
+                    margin: 0;
+                    color: #8490a3;
+                    font-size: 10px;
+                    line-height: 1.7;
+                  "
+                >
+                  This is an automated message. Please do not reply to this
+                  email.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

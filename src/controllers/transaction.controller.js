@@ -2,37 +2,45 @@ import ledgerModel from "../models/ledger.model.js";
 import transactionModel from "../models/transaction.model.js";
 import emailService from "../services/email.js";
 import accountModel from "../models/account.model.js";
+import mongoose from "mongoose";
 
 /**
-
-* - Create a new transaction
-* THE 10-STEP TRANSFER FLOW:
-* 
-* 1. Validate request
-* 2. Validate idempotency key
-* 3. Check account status
-* 4. Derive sender balance from ledger
-* 5. Create transaction (PENDING)
-* 6. Create DEBIT ledger entry
-* 7. Create CREDIT ledger entry
-* 8. Mark transaction COMPLETED
-* 9. Commit MongoDB session
-* 10. Send email notification
-*/
-/**
+ * - Create a new transaction
+ * THE 10-STEP TRANSFER FLOW:
+ *
  * 1. Validate request
+ * 2. Validate idempotency key
+ * 3. Check account status
+ * 4. Derive sender balance from ledger
+ * 5. Create transaction (PENDING)
+ * 6. Create DEBIT ledger entry
+ * 7. Create CREDIT ledger entry
+ * 8. Mark transaction COMPLETED
+ * 9. Commit MongoDB session
+ * 10. Send email notification
  */
-async function createTransaction() {
-  const { fromAccount, toAccount, amount, idenpotencyKey } = req.body;
 
-  if (!fromAccount || !toAccount || !amount || !idenpotencyKey) {
+async function createTransaction(req, res) {
+  /**
+   * 1. Validate request
+   */
+  const { fromAccount, toAccount, amount, idempotencyKey } = req.body;
+
+  if (
+    !fromAccount ||
+    !toAccount ||
+    !idempotencyKey ||
+    !Number.isFinite(amount) ||
+    amount <= 0
+  ) {
     return res.status(400).json({
-      message: "Details are required",
+      message: "Valid transaction details are required",
     });
   }
 
   const fromUserAccount = await accountModel.findOne({
     _id: fromAccount,
+    user: req.user.userId,
   });
   const toUserAccount = await accountModel.findOne({
     _id: toAccount,
@@ -82,4 +90,205 @@ async function createTransaction() {
   /**
    * 3. Check account status
    */
+  if (
+    fromUserAccount.status !== "ACTIVE" ||
+    toUserAccount.status !== "ACTIVE"
+  ) {
+    return res.status(400).json({
+      message:
+        "Sender and receiver's account must be ACTIVE to precess the transaction",
+    });
+  }
+
+  /**
+   * 4. Derive sender balance from ledger
+   */
+  const balance = await fromUserAccount.getBalance();
+
+  if (balance < amount) {
+    await emailService.sendTransactionFailedEmail(
+      req.user.email,
+      req.user.name,
+      amount,
+      toAccount,
+      "Insufficient balance in your account.",
+    );
+    return res.status(400).json({
+      message: `Insufficient Balance, ${balance}`,
+    });
+  }
+
+  /**
+   * 5. Create transaction. Default state == (PENDING);
+   */
+  const session = await mongoose.startSession();
+  let transaction;
+
+  try {
+    session.startTransaction();
+
+    [transaction] = await transactionModel.create(
+      [
+        {
+          fromAccount,
+          toAccount,
+          amount,
+          idempotencyKey,
+          status: "PENDING",
+        },
+      ],
+      { session },
+    );
+
+    /**
+     * 6. Create DEBIT ledger entry
+     */
+    await ledgerModel.create(
+      [
+        {
+          account: fromAccount,
+          amount,
+          transaction: transaction._id,
+          type: "DEBIT",
+        },
+      ],
+      { session },
+    );
+
+    /**
+     * 7. Create CREDIT ledger entry
+     */
+    await ledgerModel.create(
+      [
+        {
+          account: toAccount,
+          amount,
+          transaction: transaction._id,
+          type: "CREDIT",
+        },
+      ],
+      { session },
+    );
+
+    /**
+     * 8. Mark/Update status "FULFILLED"
+     */
+    transaction.status = "FULFILLED";
+    await transaction.save({ session });
+
+    /**
+     * 9. Commit MongoDB Session
+     */
+    await session.commitTransaction();
+  } catch (error) {
+    await session.abortTransaction();
+    console.error("Transaction error:", error);
+
+    await emailService.sendTransactionFailedEmail(
+      req.user.email,
+      req.user.name,
+      amount,
+      toAccount,
+      "Something went wrong while processing your transaction.",
+    );
+    return res.status(500).json({ message: "Transaction failed" });
+  } finally {
+    session.endSession();
+  }
+
+  /**
+   * 10. Send email notification
+   */
+  await emailService.sendTransactionEmail(
+    req.user.email,
+    req.user.name,
+    amount,
+    toAccount,
+  );
+
+  return res.status(201).json({
+    message: "Transaction completed successfully",
+    transaction,
+  });
 }
+
+async function createInitialFunds(req, res) {
+  
+  const { toAccount, amount, idempotencyKey } = req.body;
+
+  if (!toAccount || !amount || !idempotencyKey) {
+    return res.status(400).json({
+      message: "toAccount, amount and idempotencyKey is required",
+    });
+  }
+
+  const toUserAccount = await accountModel.findOne({
+    _id: toAccount,
+  });
+  if (!toUserAccount) {
+    return res.status(400).json({
+      message: "toAccount not found",
+    });
+  }
+
+  const fromUserAccount = await accountModel.findOne({
+    systemUser: true,
+    user: req.user._id,
+  });
+
+  if (!fromUserAccount) {
+    return res.status(400).json({
+      message: "System user account not found",
+    });
+  }
+
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
+  const transaction = await transactionModel.create(
+    {
+      fromAccount: fromUserAccount._id,
+      toAccount,
+      amount,
+      idempotencyKey,
+      status: "PENDING",
+    },
+    { session },
+  );
+
+  const debtiLedgerEntry = await ledgerModel.create(
+    {
+      account: fromUserAccount._id,
+      amount: amount,
+      transaction: transaction._id,
+      type: "DEBIT",
+    },
+    { session },
+  );
+
+  const creditLedgerEntry = ledgerModel.create(
+    {
+      account: toAccount,
+      amount: amount,
+      transaction: transaction._id,
+      type: "CREDIT",
+    },
+    { session },
+  );
+
+  transaction.status = "FULFILLED";
+  await transaction.save({ session });
+
+  await session.commitTransaction();
+  session.endSession();
+
+  return res.status(201).json({
+    message: "Initial fund transaction fullfilled",
+    transaction: transaction,
+  });
+}
+
+export default {
+  createTransaction,
+  createInitialFunds,
+};

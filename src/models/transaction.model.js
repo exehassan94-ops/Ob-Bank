@@ -17,7 +17,7 @@ const transactionSchema = new mongoose.Schema(
     status: {
       type: String,
       default: "PENDING",
-      enums: {
+      enum: {
         values: ["PENDING", "FULFILLED", "REJECTED", "REVERSED"],
         message: "Status must be PENDING, FULFILLED, REJECTED, or REVERSED",
       },
