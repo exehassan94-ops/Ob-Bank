@@ -11,7 +11,7 @@ A backend-only banking application built with **Node.js**, **Express** and **Mon
 - **Derived balances**: balance is calculated from ledger entries (MongoDB aggregation) instead of being stored, so it can't drift out of sync
 - **Idempotency keys**: retrying the same request never creates a duplicate transfer
 - **Atomic operations**: transfers run inside a MongoDB session, so they fully succeed or fully roll back
-- **Email notifications**: sent on successful and failed transactions
+- **Email notifications**: a welcome email (HTML template) on registration, plus emails on successful and failed transactions
 - **System user**: sends initial funds to accounts for testing
 
 ## 🔄 Transfer Flow
@@ -48,21 +48,34 @@ Every transfer follows these 10 steps:
 ## 📁 Project Structure
 
 ```
-src/
-├── controllers/
-│   └── transaction.controller.js
-├── models/
-│   ├── account.model.js
-│   ├── ledger.model.js
-│   ├── transaction.model.js
-│   └── user.model.js
-├── routes/
-├── services/
-│   └── email.js
-└── middleware/
+├── src/
+│   ├── config/
+│   │   └── db.js
+│   ├── controllers/
+│   │   ├── account.controller.js
+│   │   ├── auth.controller.js
+│   │   └── transaction.controller.js
+│   ├── middleware/
+│   │   └── auth.middleware.js
+│   ├── models/
+│   │   ├── account.model.js
+│   │   ├── ledger.model.js
+│   │   ├── transaction.model.js
+│   │   └── user.model.js
+│   ├── routes/
+│   │   ├── account.routes.js
+│   │   ├── auth.routes.js
+│   │   └── transaction.routes.js
+│   ├── services/
+│   │   └── email.js
+│   ├── templates/
+│   │   └── emails/
+│   │       └── registration.html
+│   └── app.js
+├── server.js
+├── package.json
+└── .env
 ```
-
-> Adjust this tree to match your actual folders.
 
 ## 🚀 Getting Started
 
