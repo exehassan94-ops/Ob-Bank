@@ -48,7 +48,7 @@ async function createTransaction(req, res) {
 
   if (!fromUserAccount || !toUserAccount) {
     return res.status(400).json({
-      message: "Invalid, Account not found",
+      message: "Invalid request, Account not found",
     });
   }
 
@@ -96,7 +96,7 @@ async function createTransaction(req, res) {
   ) {
     return res.status(400).json({
       message:
-        "Sender and receiver's account must be ACTIVE to precess the transaction",
+        "Sender and receiver's account must be ACTIVE to process the transaction",
     });
   }
 
@@ -182,7 +182,7 @@ async function createTransaction(req, res) {
     await session.commitTransaction();
   } catch (error) {
     await session.abortTransaction();
-    console.error("Transaction error:", error);
+    console.error("Transaction error: ", error);
 
     await emailService.sendTransactionFailedEmail(
       req.user.email,
@@ -209,7 +209,6 @@ async function createTransaction(req, res) {
   return res.status(201).json({
     message: "Transaction completed successfully",
     transaction,
-    balance,
   });
 }
 

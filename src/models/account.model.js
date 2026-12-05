@@ -9,6 +9,11 @@ const accountSchema = new mongoose.Schema(
       required: [true, "Account must be associated with the user "],
       index: true,
     },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     status: {
       type: String,
       enum: {
