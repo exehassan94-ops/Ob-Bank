@@ -87,8 +87,8 @@ Every transfer follows these 10 steps:
 ### Installation
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/exehassan94-ops/Ob-Bank.git
+cd Ob-Bank
 npm install
 ```
 
